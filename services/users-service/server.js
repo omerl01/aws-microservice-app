@@ -6,7 +6,7 @@ app.use(express.json());
 
 const port = parseInt(process.env.PORT, 10) || 3000;
 const serviceName = 'users-service';
-const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017';
+const mongoUri = process.env.MONGO_URI || 'mongodb://users-db:27017';
 const dbName = 'usersdb';
 
 let mongoClient;

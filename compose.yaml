@@ -1,0 +1,78 @@
+networks:
+  public-net:
+    name: public-net
+    driver: bridge
+
+  edge-net:
+    name: edge-net
+    driver: bridge
+    internal: true
+
+  users-net:
+    name: users-net
+    driver: bridge
+    internal: true
+
+  products-net:
+    name: products-net
+    driver: bridge
+    internal: true
+ 
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - lb
+    networks:
+      - public-net
+  
+  lb:
+    image: nginx:alpine
+    volumes:
+      - ./lb/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - users-service
+      - products-service
+    networks:
+      - edge-net
+      - public-net
+  users-service:
+    build: services/users-service
+    networks:
+      - users-net
+      - edge-net
+    depends_on:
+      - users-db
+    environment: 
+      - MONGO_URI=mongodb://users-db:27017
+  
+  products-service:
+    build: services/products-service
+    networks:
+      - products-net
+      - edge-net
+    depends_on:
+      - products-db
+    environment: 
+      - MONGO_URI=mongodb://products-db:27017
+  users-db:
+    image: mongo:7
+    volumes:
+      - users-db-data:/data/db
+    networks:
+      - users-net
+
+  products-db:
+    image: mongo:7
+    volumes:
+      - products-db-data:/data/db
+    networks:
+      - products-net
+  
+
+volumes:
+  users-db-data:
+  products-db-data:
+
